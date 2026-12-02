@@ -10,8 +10,8 @@
 
   const BASE = 'assets/img/holo128/';
   const STATES = {
-    idle:      { file: 'idle.png',      n: 3, fps: 1,  label: 'idle' },
-    talk:      { file: 'talk.png',      n: 4, fps: 8,  label: 'talking' },
+    idle:      { file: 'idle.png',      n: 2, fps: 1,  label: 'idle' },
+    talk:      { file: 'talk.png',      n: 2, fps: 6,  label: 'talking' },
     blink:     { file: 'squint.png',    n: 1, fps: 1,  label: 'talking' },
     surprised: { file: 'surprised.png', n: 5, fps: 8,  label: 'surprised' },
     sad:       { file: 'sad.png',       n: 5, fps: 6,  label: 'sad' },
@@ -31,24 +31,28 @@
   let open = false;
   let sheet = '';
   let cues = [];
+  let blinkUntil = 0;
+  let lastBlink = -1e9;
 
   const cue = (fn, ms) => { cues.push(setTimeout(fn, ms)); };
   const clearCues = () => { cues.forEach(clearTimeout); cues = []; };
 
   const paint = () => {
-    const st = STATES[state] || STATES.idle;
+    const blinking = state === 'talk' && performance.now() < blinkUntil;
+    const st = blinking ? STATES.blink : (STATES[state] || STATES.idle);
     if (sheet !== st.file) {
       sheet = st.file;
       SPRITE.style.backgroundImage = `url("${BASE}${st.file}")`;
     }
     const w = SPRITE.clientWidth || 160;
     SPRITE.style.backgroundSize = `${st.n * w}px ${w}px`;
-    SPRITE.style.backgroundPosition = `${-frame * w}px 0`;
+    SPRITE.style.backgroundPosition = blinking ? '0px 0' : `${-frame * w}px 0`;
     if (MOOD) MOOD.textContent = st.label;
   };
 
   const setState = (name) => {
     if (!STATES[name]) return;
+    if (name !== 'talk') blinkUntil = 0;
     state = name;
     frame = 0;
     acc = 0;
@@ -76,6 +80,12 @@
       }
       frame = (frame + step) % st.n;
       paint();
+      if (state === 'talk' && now - lastBlink > 1100 && Math.random() < 0.1) {
+        lastBlink = now;
+        blinkUntil = now + 130;
+        paint();
+        cue(() => { if (state === 'talk') { blinkUntil = 0; paint(); } }, 130);
+      }
     }
   };
 
@@ -120,15 +130,7 @@
   };
 
   const CHAR_MS = 85;
-  const BLINK_MS = 130;
-  const BLINKS = [1200, 3400];
   let typeTimer = 0;
-
-  const blink = () => {
-    if (!open || !typing) return;
-    setState('blink');
-    cue(() => { if (open && typing) setState('talk'); }, BLINK_MS);
-  };
 
   const finishTyping = () => {
     if (!typing) return;
@@ -159,7 +161,6 @@
     typing = 1;
     if (reduced) { finishTyping(); return; }
     setState('talk');
-    BLINKS.forEach((ms) => cue(blink, ms));
     typeTimer = setInterval(typeStep, CHAR_MS);
     typeStep();
   };
