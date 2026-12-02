@@ -10,7 +10,7 @@
 
   const BASE = 'assets/img/holo128/';
   const STATES = {
-    idle:      { file: 'idle.png',      n: 2, fps: 1,  label: 'idle' },
+    idle:      { file: 'idle.png',      n: 5, fps: 2,  label: 'idle' },
     talk:      { file: 'talk.png',      n: 4, fps: 8,  label: 'talking' },
     blink:     { file: 'squint.png',    n: 1, fps: 1,  label: 'talking' },
     surprised: { file: 'surprised.png', n: 5, fps: 8,  label: 'surprised' },
