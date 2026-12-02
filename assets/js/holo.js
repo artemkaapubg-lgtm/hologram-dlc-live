@@ -11,8 +11,8 @@
   const BASE = 'assets/img/holo128/';
   const STATES = {
     idle:      { file: 'idle.png',      n: 3, fps: 1,  label: 'idle' },
-    talk:      { file: 'talk.png',      n: 5, fps: 10, label: 'talking' },
-    squint:    { file: 'squint.png',    n: 1, fps: 1,  label: 'wink' },
+    talk:      { file: 'talk.png',      n: 4, fps: 8,  label: 'talking' },
+    blink:     { file: 'squint.png',    n: 1, fps: 1,  label: 'talking' },
     surprised: { file: 'surprised.png', n: 5, fps: 8,  label: 'surprised' },
     sad:       { file: 'sad.png',       n: 5, fps: 6,  label: 'sad' },
   };
@@ -120,10 +120,15 @@
   };
 
   const CHAR_MS = 85;
-  const WINK_AT = FULL.toLowerCase().indexOf('а я подожду');
-  const WINK_MS = 520;
+  const BLINK_MS = 130;
+  const BLINKS = [1200, 3400];
   let typeTimer = 0;
-  let winked = false;
+
+  const blink = () => {
+    if (!open || !typing) return;
+    setState('blink');
+    cue(() => { if (open && typing) setState('talk'); }, BLINK_MS);
+  };
 
   const finishTyping = () => {
     if (!typing) return;
@@ -143,12 +148,6 @@
     TEXT.textContent = FULL.slice(0, shown);
     const ch = FULL[shown - 1];
     if (ch && !' ,.)'.includes(ch)) blip();
-    if (!winked && WINK_AT >= 0 && shown >= WINK_AT + 1) {
-      winked = true;
-      setState('squint');
-      blip();
-      cue(() => { if (open && typing) setState('talk'); }, WINK_MS);
-    }
     if (shown >= FULL.length) finishTyping();
   };
 
@@ -156,11 +155,11 @@
     clearInterval(typeTimer);
     TEXT.textContent = '';
     shown = 0;
-    winked = false;
     NEXT.hidden = true;
     typing = 1;
     if (reduced) { finishTyping(); return; }
     setState('talk');
+    BLINKS.forEach((ms) => cue(blink, ms));
     typeTimer = setInterval(typeStep, CHAR_MS);
     typeStep();
   };
