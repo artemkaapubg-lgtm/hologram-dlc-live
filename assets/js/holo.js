@@ -10,15 +10,11 @@
 
   const BASE = 'assets/img/holo128/';
   const STATES = {
-    idle:        { file: 'idle.png',        n: 5, fps: 1,  label: 'idle' },
-    talk:        { file: 'talk.png',        n: 8, fps: 10, label: 'talking' },
-    wink:        { file: 'wink.png',        n: 3, fps: 8,  label: 'wink' },
-    happy:       { file: 'happy.png',       n: 8, fps: 8,  label: 'happy' },
-    sad:         { file: 'sad.png',         n: 8, fps: 6,  label: 'sad' },
-    angry:       { file: 'angry.png',       n: 8, fps: 8,  label: 'angry' },
-    surprised:   { file: 'surprised.png',   n: 8, fps: 8,  label: 'surprised', once: true },
-    confused:    { file: 'confused.png',    n: 8, fps: 6,  label: 'confused' },
-    embarrassed: { file: 'embarrassed.png', n: 8, fps: 6,  label: 'embarrassed' },
+    idle:      { file: 'idle.png',      n: 5, fps: 1,  label: 'idle' },
+    talk:      { file: 'talk.png',      n: 5, fps: 10, label: 'talking' },
+    squint:    { file: 'squint.png',    n: 1, fps: 1,  label: 'wink' },
+    surprised: { file: 'surprised.png', n: 5, fps: 8,  label: 'surprised' },
+    sad:       { file: 'sad.png',       n: 5, fps: 6,  label: 'sad' },
   };
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -75,7 +71,7 @@
       if (st.once && frame + step >= st.n) {
         frame = st.n - 1;
         paint();
-        setState('happy');
+        setState('idle');
         return;
       }
       frame = (frame + step) % st.n;
@@ -149,7 +145,7 @@
     if (ch && !' ,.)'.includes(ch)) blip();
     if (!winked && WINK_AT >= 0 && shown >= WINK_AT + 1) {
       winked = true;
-      setState('wink');
+      setState('squint');
       blip();
       cue(() => { if (open && typing) setState('talk'); }, WINK_MS);
     }
@@ -177,7 +173,8 @@
     BUBBLE.setAttribute('aria-hidden', 'false');
     void BUBBLE.offsetWidth;
     BUBBLE.classList.add('is-open');
-    type();
+    setState('surprised');
+    cue(type, 450);
     const r = BUBBLE.getBoundingClientRect();
     if (r.bottom > window.innerHeight - 12) BUBBLE.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     blip();
@@ -193,7 +190,8 @@
     document.body.classList.remove('holo-open');
     BUBBLE.classList.remove('is-open');
     BUBBLE.setAttribute('aria-hidden', 'true');
-    setState('idle');
+    setState('sad');
+    cue(() => { if (!open) setState('idle'); }, 900);
   };
 
   HOLO.addEventListener('click', () => {
