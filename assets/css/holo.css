@@ -1,0 +1,29 @@
+/* HOLO — mascot sprite (8 states x 8 frames) */
+.hero-visual{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;animation:none;perspective:none}
+.holo{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;width:max-content;--hs:192px;cursor:pointer;animation:floaty 9s ease-in-out infinite;transition:transform .35s var(--ease);outline:none}
+.shot-wrap{position:relative;z-index:1;width:100%;perspective:1400px}
+.holo:hover{transform:translateY(-3px) scale(1.02)}
+.holo:focus-visible{outline:2px solid rgba(255,255,255,.75);outline-offset:6px}
+.holo-glow{position:absolute;inset:-12% -34% 8%;background:radial-gradient(50% 50% at 50% 50%,rgba(158,178,214,.26),rgba(158,178,214,.07) 55%,rgba(0,0,0,0) 72%);filter:blur(18px);pointer-events:none}
+.holo-sprite{position:relative;width:var(--hs,160px);height:var(--hs,160px);background-repeat:no-repeat;background-position:0 0;background-size:auto 100%;image-rendering:auto;filter:drop-shadow(0 18px 26px rgba(0,0,0,.62));will-change:background-position}
+.holo-tag{position:relative;display:flex;align-items:center;gap:8px;margin-top:6px;padding:5px 9px;border:1px solid rgba(255,255,255,.14);background:rgba(5,5,7,.8);font-family:var(--pixel);font-size:7px;line-height:1;letter-spacing:.16em;white-space:nowrap;color:rgba(255,255,255,.45);text-transform:uppercase}
+.holo-tag b{font-weight:400;color:#fff}
+.holo-tag i{font-style:normal;color:rgba(255,255,255,.38)}
+.holo-tag::before{content:"";width:4px;height:4px;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.08);animation:blink 2.4s ease-in-out infinite}
+.holo-bubble{position:absolute;left:50%;top:calc(100% + 12px);z-index:6;width:min(520px,calc(100vw - 40px));padding:15px 16px 17px;background:#000;border:2px solid #fff;box-shadow:0 22px 60px rgba(0,0,0,.8);font-family:var(--pixel);font-size:10px;line-height:1.95;letter-spacing:.02em;color:#fff;cursor:pointer;visibility:hidden;opacity:0;pointer-events:none;transform:translate(-50%,-6px);transition:opacity .18s ease,transform .24s var(--ease),visibility .24s}
+.holo-bubble.is-open{visibility:visible;opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.holo-bubble::before{content:"";position:absolute;top:-7px;left:50%;width:10px;height:10px;margin-left:-5px;background:#000;border-left:2px solid #fff;border-top:2px solid #fff;transform:rotate(45deg)}
+.holo-bubble p{margin:0;min-height:3.9em;white-space:pre-wrap}
+.holo-next{position:absolute;right:11px;bottom:7px;font-size:9px;line-height:1;color:#fff;animation:blink 1s steps(1) infinite}
+.holo-open .chip-key{opacity:0;transform:translateY(-6px);pointer-events:none}
+.chip-key{transition:opacity .22s ease,transform .22s ease}
+@media(max-width:900px){
+  .holo-bubble{font-size:9px;line-height:1.9;padding:12px 13px 15px;width:calc(100vw - 44px);top:calc(100% + 10px)}
+}
+@media(max-width:900px){
+  .holo{--hs:128px}
+  .hero-visual{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .holo{animation:none}
+}
